@@ -4,7 +4,7 @@
         <div class="ai-privacy-badge"><x-heroicon-o-shield-check /><span><strong>Privacy-safe context</strong><small>No resident records are sent</small></span></div>
     </div>
 
-    @unless($configured)<div class="ai-setup-alert"><x-heroicon-o-key /><div><strong>API configuration required</strong><span>Add <code>OPENAI_API_KEY</code> to the server environment to enable answers. The interface and access controls are ready.</span></div></div>@endunless
+    @unless($configured)<div class="ai-setup-alert"><x-heroicon-o-key /><div><strong>API configuration required</strong><span>An administrator must add an OpenAI API key in AI Settings to enable answers.</span></div></div>@endunless
 
     <div class="ai-workspace">
         <section class="panel ai-question-panel">

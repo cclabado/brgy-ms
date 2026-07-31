@@ -20,6 +20,7 @@ use App\Livewire\Profile;
 use App\Livewire\Analytics;
 use App\Livewire\AiInsights;
 use App\Livewire\Forecasting;
+use App\Livewire\AiSettings;
 use App\Http\Controllers\CertificateDocumentController;
 use App\Http\Controllers\BusinessPermitDocumentController;
 use App\Http\Controllers\AnalyticsReportController;
@@ -55,4 +56,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/analytics/export/pdf', [AnalyticsReportController::class, 'pdf'])->middleware('permission:analytics.export')->name('analytics.pdf');
     Route::get('/access-control', AccessControl::class)->middleware('permission:roles.manage')->name('access-control');
     Route::get('/dropdown-libraries', DropdownLibraries::class)->middleware('permission:libraries.manage')->name('dropdown-libraries');
+    Route::get('/ai-settings', AiSettings::class)->middleware('role:Admin')->name('ai-settings');
 });

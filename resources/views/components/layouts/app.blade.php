@@ -52,9 +52,10 @@
             @can('ai.view')<a href="{{ route('ai-insights') }}" data-label="AI Insights" class="{{ request()->routeIs('ai-insights') ? 'active' : '' }}"><x-heroicon-o-sparkles class="menu-icon" aria-hidden="true" /><span>AI Insights</span></a>@endcan
             @can('forecast.view')<a href="{{ route('forecasting') }}" data-label="Forecasting" class="{{ request()->routeIs('forecasting') ? 'active' : '' }}"><x-heroicon-o-presentation-chart-line class="menu-icon" aria-hidden="true" /><span>Forecasting</span></a>@endcan
             @can('audit.view')<a href="{{ route('audit') }}" data-label="Audit Trail" class="{{ request()->routeIs('audit') ? 'active' : '' }}"><x-heroicon-o-clipboard-document-list class="menu-icon" aria-hidden="true" /><span>Audit Trail</span></a>@endcan
-            @if(auth()->user()->canAny(['roles.manage','libraries.manage']))<span class="nav-section-label">Administration</span>@endif
+            @if(auth()->user()->canAny(['roles.manage','libraries.manage']) || auth()->user()->hasRole('Admin'))<span class="nav-section-label">Administration</span>@endif
             @can('roles.manage')<a href="{{ route('access-control') }}" data-label="Access Control" class="{{ request()->routeIs('access-control') ? 'active' : '' }}"><x-heroicon-o-lock-closed class="menu-icon" aria-hidden="true" /><span>Access Control</span></a>@endcan
             @can('libraries.manage')<a href="{{ route('dropdown-libraries') }}" data-label="Dropdown Libraries" class="{{ request()->routeIs('dropdown-libraries') ? 'active' : '' }}"><x-heroicon-o-list-bullet class="menu-icon" aria-hidden="true" /><span>Dropdown Libraries</span></a>@endcan
+            @role('Admin')<a href="{{ route('ai-settings') }}" data-label="AI Settings" class="{{ request()->routeIs('ai-settings') ? 'active' : '' }}"><x-heroicon-o-cog-6-tooth class="menu-icon" aria-hidden="true" /><span>AI Settings</span></a>@endrole
         </nav>
         <div class="sidebar-security"><x-heroicon-o-shield-check aria-hidden="true" /><div><strong>Secure workspace</strong><span>RA 10173 compliant</span></div></div>
     </aside>

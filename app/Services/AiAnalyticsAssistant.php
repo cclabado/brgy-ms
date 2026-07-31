@@ -5,23 +5,24 @@ namespace App\Services;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 class AiAnalyticsAssistant
 {
-    public function __construct(private readonly AnalyticsService $analytics) {}
+    public function __construct(private readonly AnalyticsService $analytics, private readonly OpenAiCredentialStore $credentials) {}
 
     public function configured(): bool
     {
-        return filled(config('services.openai.key'));
+        return $this->credentials->configured();
     }
 
     /** @return array{answer:string, model:string, response_id:?string, usage:array} */
     public function ask(User $user, string $question, Carbon $from, Carbon $to, ?string $purok = null): array
     {
         if (! $this->configured()) {
-            throw new RuntimeException('The AI assistant is not configured yet. Add OPENAI_API_KEY to the environment.');
+            throw new RuntimeException('The AI assistant is not configured yet. Ask an administrator to add an OpenAI API key.');
         }
 
         $report = $this->analytics->report($user, $from, $to, $purok);
@@ -34,7 +35,7 @@ class AiAnalyticsAssistant
 
         try {
             $response = Http::baseUrl(config('services.openai.url'))
-                ->withToken(config('services.openai.key'))
+                ->withToken($this->credentials->key())
                 ->acceptJson()->timeout(60)->retry(2, 500)
                 ->post('/responses', [
                     'model' => config('services.openai.model'),
@@ -46,8 +47,8 @@ class AiAnalyticsAssistant
                     'instructions' => $this->instructions(),
                     'input' => "STAFF QUESTION:\n{$question}\n\nAUTHORIZED AGGREGATE DATA (JSON):\n".json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 ])->throw()->json();
-        } catch (ConnectionException $exception) {
-            throw new RuntimeException('The AI service could not be reached. Please try again later.', previous: $exception);
+        } catch (ConnectionException|RequestException) {
+            throw new RuntimeException('The AI service could not be reached. Please try again later.');
         }
 
         $answer = collect(data_get($response, 'output', []))
