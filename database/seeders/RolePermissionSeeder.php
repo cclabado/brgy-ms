@@ -27,7 +27,7 @@ class RolePermissionSeeder extends Seeder
             $grants = match ($policy['permissions']) {
                 '*' => $permissions,
                 '*-libraries.manage' => array_values(array_diff($permissions, ['libraries.manage'])),
-                '*-roles.manage,libraries.manage,analytics.manage,analytics.treasury,analytics.health' => array_values(array_diff($permissions, ['roles.manage', 'libraries.manage', 'analytics.manage', 'analytics.treasury', 'analytics.health', 'ai.manage'])),
+                '*-roles.manage,libraries.manage,analytics.manage,analytics.treasury,analytics.health' => array_values(array_diff($permissions, ['roles.manage', 'libraries.manage', 'analytics.manage', 'analytics.treasury', 'analytics.health', 'ai.manage', 'forecast.manage'])),
                 default => $policy['permissions'],
             };
             Role::firstOrCreate(['name' => $name, 'guard_name' => 'web'])->syncPermissions($grants);
