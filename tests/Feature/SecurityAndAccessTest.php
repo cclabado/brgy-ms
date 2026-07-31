@@ -12,6 +12,7 @@ use App\Livewire\AccessControl;
 use App\Livewire\Officials;
 use App\Livewire\DropdownLibraries;
 use App\Livewire\Treasury;
+use App\Livewire\Analytics;
 use App\Livewire\Households;
 use App\Livewire\IncidentReports;
 use App\Livewire\Residents;
@@ -56,7 +57,7 @@ class SecurityAndAccessTest extends TestCase
     {
         $captain=User::where('email','captain@barangay.local')->firstOrFail();
         $this->actingAs($captain);
-        foreach (['/','/residents','/households','/officials','/blotters','/incident-reports','/complaints','/clearances','/certificates','/business-permits','/treasury','/health-records','/audit-log','/access-control'] as $uri) $this->get($uri)->assertOk();
+        foreach (['/','/residents','/households','/officials','/blotters','/incident-reports','/complaints','/clearances','/certificates','/business-permits','/treasury','/health-records','/analytics','/audit-log','/access-control'] as $uri) $this->get($uri)->assertOk();
         $this->get('/dropdown-libraries')->assertForbidden();
         $this->get('/')->assertSee($captain->email)->assertSee('Sign out')->assertSee('Governance Command Center');
     }
@@ -72,7 +73,7 @@ class SecurityAndAccessTest extends TestCase
         }
 
         $this->actingAs($admin);
-        foreach (['/','/residents','/households','/officials','/blotters','/incident-reports','/complaints','/clearances','/certificates','/business-permits','/treasury','/health-records','/audit-log','/access-control','/dropdown-libraries'] as $uri) {
+        foreach (['/','/residents','/households','/officials','/blotters','/incident-reports','/complaints','/clearances','/certificates','/business-permits','/treasury','/health-records','/analytics','/audit-log','/access-control','/dropdown-libraries'] as $uri) {
             $this->get($uri)->assertOk();
         }
         $this->get('/')->assertSee('Administrative Command Center')->assertSee('Libraries & Fees', false);
@@ -248,14 +249,14 @@ class SecurityAndAccessTest extends TestCase
     public function test_treasurer_is_confined_to_treasury(): void
     {
         $this->actingAs(User::where('email','treasurer@barangay.local')->firstOrFail());
-        $this->get('/')->assertOk()->assertSee('Treasury Collection Workspace');$this->get('/treasury')->assertOk();$this->get('/residents')->assertForbidden();$this->get('/households')->assertForbidden();$this->get('/officials')->assertForbidden();$this->get('/incident-reports')->assertForbidden();$this->get('/complaints')->assertForbidden();$this->get('/clearances')->assertForbidden();$this->get('/business-permits')->assertForbidden();$this->get('/health-records')->assertForbidden();$this->get('/certificates')->assertForbidden();$this->get('/access-control')->assertForbidden();$this->get('/dropdown-libraries')->assertForbidden();
+        $this->get('/')->assertOk()->assertSee('Treasury Collection Workspace');$this->get('/treasury')->assertOk();$this->get('/analytics')->assertOk()->assertSee('Collection performance')->assertDontSee('Population and households');$this->get('/residents')->assertForbidden();$this->get('/households')->assertForbidden();$this->get('/officials')->assertForbidden();$this->get('/incident-reports')->assertForbidden();$this->get('/complaints')->assertForbidden();$this->get('/clearances')->assertForbidden();$this->get('/business-permits')->assertForbidden();$this->get('/health-records')->assertForbidden();$this->get('/certificates')->assertForbidden();$this->get('/access-control')->assertForbidden();$this->get('/dropdown-libraries')->assertForbidden();
     }
 
     public function test_secretary_has_operational_access_without_role_administration(): void
     {
         $secretary=User::where('email','secretary@barangay.local')->firstOrFail();
         $this->actingAs($secretary);
-        foreach (['/','/residents','/households','/officials','/blotters','/incident-reports','/complaints','/clearances','/certificates','/business-permits','/treasury','/health-records','/audit-log'] as $uri) $this->get($uri)->assertOk();
+        foreach (['/','/residents','/households','/officials','/blotters','/incident-reports','/complaints','/clearances','/certificates','/business-permits','/treasury','/health-records','/analytics','/audit-log'] as $uri) $this->get($uri)->assertOk();
         $this->get('/')->assertSee('Records and Service Desk');
         $this->get('/access-control')->assertForbidden();
         $this->get('/dropdown-libraries')->assertForbidden();
@@ -319,6 +320,56 @@ class SecurityAndAccessTest extends TestCase
         $this->assertDatabaseHas('activity_log',['log_name'=>'access-control','description'=>'Role module access reset']);
     }
 
+    public function test_analytics_is_role_scoped_and_exports_only_aggregated_reports(): void
+    {
+        $admin=User::where('email','admin@barangay.local')->firstOrFail();
+        $secretary=User::where('email','secretary@barangay.local')->firstOrFail();
+        $treasurer=User::where('email','treasurer@barangay.local')->firstOrFail();
+
+        Livewire::actingAs($admin)->test(Analytics::class)
+            ->assertSee('Population and households')
+            ->assertSee('Cases and resolution')
+            ->assertSee('Collection performance')
+            ->assertSee('Health and nutrition')
+            ->assertSee('Data-quality checks')
+            ->set('period','custom')
+            ->set('dateFrom',today()->startOfYear()->format('Y-m-d'))
+            ->set('dateTo',today()->endOfYear()->format('Y-m-d'))
+            ->assertHasNoErrors();
+
+        Livewire::actingAs($secretary)->test(Analytics::class)
+            ->assertSee('Population and households')
+            ->assertSee('Cases and resolution')
+            ->assertSee('Documents and permits')
+            ->assertDontSee('Collection performance')
+            ->assertDontSee('Health and nutrition')
+            ->assertDontSee('Data-quality checks');
+
+        $query=['from'=>today()->startOfYear()->format('Y-m-d'),'to'=>today()->endOfYear()->format('Y-m-d')];
+        $csv=$this->actingAs($treasurer)->get(route('analytics.csv',$query))->assertOk()->assertDownload();
+        $this->assertStringContainsString('Aggregated Analytics Report',$csv->streamedContent());
+        $this->assertStringNotContainsString('Juan Dela Cruz',$csv->streamedContent());
+        $this->actingAs($treasurer)->get(route('analytics.pdf',$query))->assertOk()->assertDownload()->assertHeader('content-type','application/pdf');
+        $this->assertDatabaseHas('activity_log',['log_name'=>'analytics','description'=>'Analytics report exported']);
+    }
+
+    public function test_login_is_rate_limited_after_repeated_failures(): void
+    {
+        for ($attempt=0; $attempt<5; $attempt++) {
+            Livewire::test(\App\Livewire\Login::class)
+                ->set('email','captain@barangay.local')
+                ->set('password','wrong-password')
+                ->call('authenticate')
+                ->assertHasErrors('email');
+        }
+
+        Livewire::test(\App\Livewire\Login::class)
+            ->set('email','captain@barangay.local')
+            ->set('password','wrong-password')
+            ->call('authenticate')
+            ->assertSee('Too many sign-in attempts');
+    }
+
     public function test_incident_reports_encrypt_contact_and_require_resolution_when_closed(): void
     {
         $captain=User::where('email','captain@barangay.local')->firstOrFail();
@@ -379,7 +430,7 @@ class SecurityAndAccessTest extends TestCase
     public function test_bhw_is_confined_to_health_records(): void
     {
         $this->actingAs(User::where('email','bhw@barangay.local')->firstOrFail());
-        $this->get('/')->assertOk()->assertSee('Health and Nutrition Workspace');$this->get('/health-records')->assertOk();$this->get('/treasury')->assertForbidden();$this->get('/residents')->assertForbidden();
+        $this->get('/')->assertOk()->assertSee('Health and Nutrition Workspace');$this->get('/health-records')->assertOk();$this->get('/analytics')->assertOk()->assertSee('Health and nutrition')->assertDontSee('Collection performance');$this->get('/treasury')->assertForbidden();$this->get('/residents')->assertForbidden();
     }
 
     public function test_bhw_can_manage_encrypted_health_profile_and_nutrition_history(): void

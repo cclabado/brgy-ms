@@ -27,7 +27,7 @@ class RolePermissionSeeder extends Seeder
             $grants = match ($policy['permissions']) {
                 '*' => $permissions,
                 '*-libraries.manage' => array_values(array_diff($permissions, ['libraries.manage'])),
-                '*-roles.manage,libraries.manage' => array_values(array_diff($permissions, ['roles.manage', 'libraries.manage'])),
+                '*-roles.manage,libraries.manage,analytics.manage,analytics.treasury,analytics.health' => array_values(array_diff($permissions, ['roles.manage', 'libraries.manage', 'analytics.manage', 'analytics.treasury', 'analytics.health'])),
                 default => $policy['permissions'],
             };
             Role::firstOrCreate(['name' => $name, 'guard_name' => 'web'])->syncPermissions($grants);
@@ -43,8 +43,8 @@ class RolePermissionSeeder extends Seeder
         ];
 
         foreach ($accounts as [$role, $name, $email, $accountPassword]) {
-            $user = User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => Hash::make($accountPassword), 'email_verified_at' => now()]);
-            $user->syncRoles([$role]);
+            $user = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => Hash::make($accountPassword), 'email_verified_at' => now()]);
+            if (! $user->roles()->exists()) $user->assignRole($role);
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

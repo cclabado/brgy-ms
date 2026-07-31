@@ -140,7 +140,7 @@ class AccessControl extends Component
         return match ($configured) {
             '*' => $all,
             '*-libraries.manage' => array_values(array_diff($all, ['libraries.manage'])),
-            '*-roles.manage,libraries.manage' => array_values(array_diff($all, ['roles.manage', 'libraries.manage'])),
+            '*-roles.manage,libraries.manage,analytics.manage,analytics.treasury,analytics.health' => array_values(array_diff($all, ['roles.manage', 'libraries.manage', 'analytics.manage', 'analytics.treasury', 'analytics.health'])),
             default => $configured,
         };
     }
