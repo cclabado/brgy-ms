@@ -46,8 +46,9 @@
             <a href="{{ route('business-permits') }}" data-label="Business Permits" class="{{ request()->routeIs('business-permits*') ? 'active' : '' }}"><x-heroicon-o-briefcase class="menu-icon" aria-hidden="true" /><span>Business Permits</span></a>
             @endcan
             @can('treasury.view')<a href="{{ route('treasury') }}" data-label="Treasury" class="{{ request()->routeIs('treasury') ? 'active' : '' }}"><x-heroicon-o-banknotes class="menu-icon" aria-hidden="true" /><span>Treasury</span></a>@endcan
-            @if(auth()->user()->canAny(['health.view','audit.view']))<span class="nav-section-label">Health & Oversight</span>@endif
+            @if(auth()->user()->canAny(['health.view','analytics.view','audit.view']))<span class="nav-section-label">Insights & Oversight</span>@endif
             @can('health.view')<a href="{{ route('health') }}" data-label="Health & Nutrition" class="{{ request()->routeIs('health') ? 'active' : '' }}"><x-heroicon-o-heart class="menu-icon" aria-hidden="true" /><span>Health & Nutrition</span></a>@endcan
+            @can('analytics.view')<a href="{{ route('analytics') }}" data-label="Data Analytics" class="{{ request()->routeIs('analytics*') ? 'active' : '' }}"><x-heroicon-o-chart-bar-square class="menu-icon" aria-hidden="true" /><span>Data Analytics</span></a>@endcan
             @can('audit.view')<a href="{{ route('audit') }}" data-label="Audit Trail" class="{{ request()->routeIs('audit') ? 'active' : '' }}"><x-heroicon-o-clipboard-document-list class="menu-icon" aria-hidden="true" /><span>Audit Trail</span></a>@endcan
             @if(auth()->user()->canAny(['roles.manage','libraries.manage']))<span class="nav-section-label">Administration</span>@endif
             @can('roles.manage')<a href="{{ route('access-control') }}" data-label="Access Control" class="{{ request()->routeIs('access-control') ? 'active' : '' }}"><x-heroicon-o-lock-closed class="menu-icon" aria-hidden="true" /><span>Access Control</span></a>@endcan

@@ -15,6 +15,7 @@ return [
         'treasury' => ['label' => 'Treasury', 'description' => 'Fee collection and official receipt ledger', 'permissions' => ['treasury.view', 'treasury.manage']],
         'health' => ['label' => 'Health & Nutrition', 'description' => 'Encrypted health profiles and nutrition tracking', 'permissions' => ['health.view', 'health.manage']],
         'audit' => ['label' => 'Audit Trail', 'description' => 'Administrative modification history', 'permissions' => ['audit.view']],
+        'analytics' => ['label' => 'Data Analytics', 'description' => 'Aggregated barangay indicators, data quality, and reports', 'permissions' => ['analytics.view', 'analytics.export', 'analytics.manage', 'analytics.residents', 'analytics.cases', 'analytics.services', 'analytics.treasury', 'analytics.health']],
         'access' => ['label' => 'Access Control', 'description' => 'Staff role assignment and access policy', 'permissions' => ['roles.manage']],
         'libraries' => ['label' => 'Dropdown Libraries', 'description' => 'Administrator-managed choices used across forms', 'permissions' => ['libraries.manage']],
     ],
@@ -30,15 +31,15 @@ return [
         ],
         'Secretary' => [
             'description' => 'Full operational database access without authority to change staff roles.',
-            'permissions' => '*-roles.manage,libraries.manage',
+            'permissions' => '*-roles.manage,libraries.manage,analytics.manage,analytics.treasury,analytics.health',
         ],
         'Treasurer' => [
             'description' => 'Strictly confined to the dashboard and treasury collection ledger.',
-            'permissions' => ['dashboard.view', 'treasury.view', 'treasury.manage'],
+            'permissions' => ['dashboard.view', 'treasury.view', 'treasury.manage', 'analytics.view', 'analytics.export', 'analytics.treasury'],
         ],
         'BHW' => [
             'description' => 'Strictly confined to the dashboard, health profiles, and nutrition records.',
-            'permissions' => ['dashboard.view', 'health.view', 'health.manage'],
+            'permissions' => ['dashboard.view', 'health.view', 'health.manage', 'analytics.view', 'analytics.health'],
         ],
     ],
 ];
