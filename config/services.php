@@ -41,4 +41,11 @@ return [
         'sender_name' => env('SEMAPHORE_SENDER_NAME'),
     ],
 
+    'openai' => [
+        'url' => env('OPENAI_API_URL', 'https://api.openai.com/v1'),
+        'key' => env('OPENAI_API_KEY'),
+        'model' => env('OPENAI_MODEL', 'gpt-5.6-terra'),
+        'reasoning_effort' => env('OPENAI_REASONING_EFFORT', 'low'),
+    ],
+
 ];

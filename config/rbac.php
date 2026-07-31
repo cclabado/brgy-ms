@@ -16,6 +16,7 @@ return [
         'health' => ['label' => 'Health & Nutrition', 'description' => 'Encrypted health profiles and nutrition tracking', 'permissions' => ['health.view', 'health.manage']],
         'audit' => ['label' => 'Audit Trail', 'description' => 'Administrative modification history', 'permissions' => ['audit.view']],
         'analytics' => ['label' => 'Data Analytics', 'description' => 'Aggregated barangay indicators, data quality, and reports', 'permissions' => ['analytics.view', 'analytics.export', 'analytics.manage', 'analytics.residents', 'analytics.cases', 'analytics.services', 'analytics.treasury', 'analytics.health']],
+        'ai' => ['label' => 'AI Insights', 'description' => 'Privacy-safe explanations of role-scoped aggregate indicators', 'permissions' => ['ai.view', 'ai.manage']],
         'access' => ['label' => 'Access Control', 'description' => 'Staff role assignment and access policy', 'permissions' => ['roles.manage']],
         'libraries' => ['label' => 'Dropdown Libraries', 'description' => 'Administrator-managed choices used across forms', 'permissions' => ['libraries.manage']],
     ],
@@ -35,11 +36,11 @@ return [
         ],
         'Treasurer' => [
             'description' => 'Strictly confined to the dashboard and treasury collection ledger.',
-            'permissions' => ['dashboard.view', 'treasury.view', 'treasury.manage', 'analytics.view', 'analytics.export', 'analytics.treasury'],
+            'permissions' => ['dashboard.view', 'treasury.view', 'treasury.manage', 'analytics.view', 'analytics.export', 'analytics.treasury', 'ai.view'],
         ],
         'BHW' => [
             'description' => 'Strictly confined to the dashboard, health profiles, and nutrition records.',
-            'permissions' => ['dashboard.view', 'health.view', 'health.manage', 'analytics.view', 'analytics.health'],
+            'permissions' => ['dashboard.view', 'health.view', 'health.manage', 'analytics.view', 'analytics.health', 'ai.view'],
         ],
     ],
 ];

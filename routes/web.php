@@ -18,6 +18,7 @@ use App\Livewire\AccessControl;
 use App\Livewire\DropdownLibraries;
 use App\Livewire\Profile;
 use App\Livewire\Analytics;
+use App\Livewire\AiInsights;
 use App\Http\Controllers\CertificateDocumentController;
 use App\Http\Controllers\BusinessPermitDocumentController;
 use App\Http\Controllers\AnalyticsReportController;
@@ -47,6 +48,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/health-records', HealthRecords::class)->middleware('permission:health.view')->name('health');
     Route::get('/audit-log', AuditLog::class)->middleware('permission:audit.view')->name('audit');
     Route::get('/analytics', Analytics::class)->middleware('permission:analytics.view')->name('analytics');
+    Route::get('/ai-insights', AiInsights::class)->middleware('permission:ai.view')->name('ai-insights');
     Route::get('/analytics/export/csv', [AnalyticsReportController::class, 'csv'])->middleware('permission:analytics.export')->name('analytics.csv');
     Route::get('/analytics/export/pdf', [AnalyticsReportController::class, 'pdf'])->middleware('permission:analytics.export')->name('analytics.pdf');
     Route::get('/access-control', AccessControl::class)->middleware('permission:roles.manage')->name('access-control');
