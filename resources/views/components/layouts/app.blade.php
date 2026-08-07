@@ -46,13 +46,16 @@
             <a href="{{ route('business-permits') }}" data-label="Business Permits" class="{{ request()->routeIs('business-permits*') ? 'active' : '' }}"><x-heroicon-o-briefcase class="menu-icon" aria-hidden="true" /><span>Business Permits</span></a>
             @endcan
             @can('treasury.view')<a href="{{ route('treasury') }}" data-label="Treasury" class="{{ request()->routeIs('treasury') ? 'active' : '' }}"><x-heroicon-o-banknotes class="menu-icon" aria-hidden="true" /><span>Treasury</span></a>@endcan
-            @if(auth()->user()->canAny(['health.view','analytics.view','audit.view']))<span class="nav-section-label">Insights & Oversight</span>@endif
+            @if(auth()->user()->canAny(['health.view','analytics.view','ai.view','forecast.view','audit.view']))<span class="nav-section-label">Insights & Oversight</span>@endif
             @can('health.view')<a href="{{ route('health') }}" data-label="Health & Nutrition" class="{{ request()->routeIs('health') ? 'active' : '' }}"><x-heroicon-o-heart class="menu-icon" aria-hidden="true" /><span>Health & Nutrition</span></a>@endcan
             @can('analytics.view')<a href="{{ route('analytics') }}" data-label="Data Analytics" class="{{ request()->routeIs('analytics*') ? 'active' : '' }}"><x-heroicon-o-chart-bar-square class="menu-icon" aria-hidden="true" /><span>Data Analytics</span></a>@endcan
+            @can('ai.view')<a href="{{ route('ai-insights') }}" data-label="AI Insights" class="{{ request()->routeIs('ai-insights') ? 'active' : '' }}"><x-heroicon-o-sparkles class="menu-icon" aria-hidden="true" /><span>AI Insights</span></a>@endcan
+            @can('forecast.view')<a href="{{ route('forecasting') }}" data-label="Forecasting" class="{{ request()->routeIs('forecasting') ? 'active' : '' }}"><x-heroicon-o-presentation-chart-line class="menu-icon" aria-hidden="true" /><span>Forecasting</span></a>@endcan
             @can('audit.view')<a href="{{ route('audit') }}" data-label="Audit Trail" class="{{ request()->routeIs('audit') ? 'active' : '' }}"><x-heroicon-o-clipboard-document-list class="menu-icon" aria-hidden="true" /><span>Audit Trail</span></a>@endcan
-            @if(auth()->user()->canAny(['roles.manage','libraries.manage']))<span class="nav-section-label">Administration</span>@endif
+            @if(auth()->user()->canAny(['roles.manage','libraries.manage']) || auth()->user()->hasRole('Admin'))<span class="nav-section-label">Administration</span>@endif
             @can('roles.manage')<a href="{{ route('access-control') }}" data-label="Access Control" class="{{ request()->routeIs('access-control') ? 'active' : '' }}"><x-heroicon-o-lock-closed class="menu-icon" aria-hidden="true" /><span>Access Control</span></a>@endcan
             @can('libraries.manage')<a href="{{ route('dropdown-libraries') }}" data-label="Dropdown Libraries" class="{{ request()->routeIs('dropdown-libraries') ? 'active' : '' }}"><x-heroicon-o-list-bullet class="menu-icon" aria-hidden="true" /><span>Dropdown Libraries</span></a>@endcan
+            @role('Admin')<a href="{{ route('ai-settings') }}" data-label="AI Settings" class="{{ request()->routeIs('ai-settings') ? 'active' : '' }}"><x-heroicon-o-cog-6-tooth class="menu-icon" aria-hidden="true" /><span>AI Settings</span></a>@endrole
         </nav>
         <div class="sidebar-security"><x-heroicon-o-shield-check aria-hidden="true" /><div><strong>Secure workspace</strong><span>RA 10173 compliant</span></div></div>
     </aside>
