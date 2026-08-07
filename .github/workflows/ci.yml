@@ -39,11 +39,11 @@ jobs:
         run: composer validate --strict
       - name: Audit PHP dependencies
         run: composer audit --locked
-      - name: Run PHP tests
-        run: php artisan test
       - name: Install frontend dependencies
         run: npm ci
       - name: Audit frontend dependencies
         run: npm audit --audit-level=moderate
       - name: Build frontend assets
         run: npm run build
+      - name: Run PHP tests
+        run: php artisan test
