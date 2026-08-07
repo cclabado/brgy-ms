@@ -41,3 +41,21 @@ npm run build
 ```
 
 The automated suite covers RBAC boundaries, authentication, database encryption, PDF generation, and public certificate verification.
+
+## Encrypted database backups
+
+Backups are disabled until a dedicated encryption key is configured. Generate one once and store it both in the production environment and in a separate secure password manager:
+
+```bash
+php artisan bms:backup-key
+```
+
+Set `BMS_BACKUP_ENABLED=true` and copy the generated value into `BMS_BACKUP_ENCRYPTION_KEY`. Set `BMS_MYSQLDUMP_PATH` when `mysqldump` is not on the server PATH. The scheduler creates an encrypted, authenticated backup daily at 2:00 AM and removes files older than `BMS_BACKUP_RETENTION_DAYS`.
+
+```bash
+php artisan bms:backup-database
+php artisan bms:backup-verify
+php artisan bms:backup-decrypt backups/database/<file>.sql.gz.enc /secure/path/restore.sql.gz
+```
+
+Run Laravel's scheduler continuously in production (`php artisan schedule:work`) or invoke `php artisan schedule:run` every minute from cron. Decrypted dumps contain sensitive data; restore them promptly and securely remove them afterward. Test restoration regularly on an isolated database.
